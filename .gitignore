@@ -1,0 +1,47 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente (versionar apenas o .env.example)
+.env
+.env.*
+!.env.example
+
+# Dados gerados pelos scripts
+data/
+bulas/
+*.pdf
+*.ndjson
+
+# Perfil do Chrome usado pelo script (contém cookies/cf_clearance)
+.browser-profile/
+
+# Logs e temporários
+*.log
+npm-debug.log*
+logs/
+tmp/
+.tmp/
+.cache/
+
+# Build / cobertura
+dist/
+build/
+coverage/
+
+# Java / Maven (API)
+target/
+*.class
+hs_err_pid*
+replay_pid*
+.mvn/wrapper/maven-wrapper.jar
+
+# Editores e SO
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configuração local do Claude Code
+.claude/settings.local.json

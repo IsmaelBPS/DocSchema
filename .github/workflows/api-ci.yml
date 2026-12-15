@@ -1,0 +1,67 @@
+name: API CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["API/**", ".github/workflows/api-ci.yml"]
+  pull_request:
+    paths: ["API/**", ".github/workflows/api-ci.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: API
+
+jobs:
+  verify:
+    name: Testes, cobertura e mutação
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      # Unitários + fatias + arquitetura + integração + E2E (Testcontainers) + cobertura + mutação
+      - run: ./mvnw -B -Pmutation verify
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorios-de-teste
+          path: |
+            API/target/site/jacoco-merged/
+            API/target/pit-reports/
+            API/target/surefire-reports/
+            API/target/failsafe-reports/
+
+  security:
+    name: Análise de segurança
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Chave gratuita: https://nvd.nist.gov/developers/request-an-api-key
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      # Só análise: os testes e a cobertura já rodam no job "verify".
+      - name: SAST (SpotBugs + FindSecBugs)
+        run: ./mvnw -B -Psecurity compile com.github.spotbugs:spotbugs-maven-plugin:check
+      - name: Dependências vulneráveis (OWASP Dependency-Check)
+        if: env.NVD_API_KEY != ''
+        run: ./mvnw -B -Psecurity org.owasp:dependency-check-maven:check
+      - name: Aviso de Dependency-Check não executado
+        if: env.NVD_API_KEY == ''
+        run: echo "::warning title=Dependency-Check não executado::Configure o secret NVD_API_KEY no repositório para verificar dependências vulneráveis."
