@@ -1,0 +1,5 @@
+# Profile "test": usado por testes de integração e E2E (o banco vem do Testcontainers).
+logging:
+  level:
+    org.testcontainers: WARN
+    com.github.dockerjava: WARN

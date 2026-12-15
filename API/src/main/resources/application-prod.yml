@@ -1,0 +1,26 @@
+# Profile "prod". Ative com SPRING_PROFILES_ACTIVE=prod.
+spring:
+  datasource:
+    # Em produção não há valores padrão: a aplicação não sobe sem as variáveis.
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+# Documentação interativa desligada em produção (reduz superfície de ataque).
+# Para publicar a especificação, gere o arquivo no pipeline (GET /v3/api-docs em outro ambiente).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACES_SAMPLING_PROBABILITY:0.1}
+
+# Logs estruturados (JSON) para agregadores de log.
+logging:
+  structured:
+    format:
+      console: ecs

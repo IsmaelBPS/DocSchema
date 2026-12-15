@@ -1,0 +1,22 @@
+# Profile "otel": liga a exportação OTLP (HTTP) de traces, métricas e logs.
+# Ative com SPRING_PROFILES_ACTIVE=otel (pode combinar: prod,otel).
+# O destino (Collector, Grafana LGTM, Jaeger, Tempo, Datadog...) ainda está em definição:
+# aponte OTEL_EXPORTER_OTLP_ENDPOINT para um OpenTelemetry Collector e decida lá o backend.
+management:
+  opentelemetry:
+    otlp:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}
+  tracing:
+    export:
+      otlp:
+        enabled: true
+  otlp:
+    metrics:
+      export:
+        enabled: true
+        url: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/metrics
+        step: ${OTEL_METRICS_EXPORT_STEP:30s}
+  logging:
+    export:
+      otlp:
+        enabled: true
