@@ -46,6 +46,9 @@ jobs:
     name: Análise de segurança
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Chave gratuita: https://nvd.nist.gov/developers/request-an-api-key
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -53,7 +56,12 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      # Requer o secret NVD_API_KEY (https://nvd.nist.gov/developers/request-an-api-key)
-      - run: ./mvnw -B -Psecurity verify -DskipTests
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+      # Só análise: os testes e a cobertura já rodam no job "verify".
+      - name: SAST (SpotBugs + FindSecBugs)
+        run: ./mvnw -B -Psecurity compile com.github.spotbugs:spotbugs-maven-plugin:check
+      - name: Dependências vulneráveis (OWASP Dependency-Check)
+        if: env.NVD_API_KEY != ''
+        run: ./mvnw -B -Psecurity org.owasp:dependency-check-maven:check
+      - name: Aviso de Dependency-Check não executado
+        if: env.NVD_API_KEY == ''
+        run: echo "::warning title=Dependency-Check não executado::Configure o secret NVD_API_KEY no repositório para verificar dependências vulneráveis."
